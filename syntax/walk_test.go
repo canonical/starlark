@@ -18,12 +18,14 @@ for x in y:
     pass
   else:
     f([2*x for x in "abc"])
+while z:
+  g()
 `
 	// TODO(adonovan): test that it finds all syntax.Nodes
 	// (compare against a reflect-based implementation).
 	// TODO(adonovan): test that the result of f is used to prune
 	// the descent.
-	f, err := syntax.Parse("hello.go", src, 0)
+	f, err := (&syntax.FileOptions{While: true}).Parse("hello.go", src, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +61,12 @@ File
               Ident
             ForClause
               Ident
-              Literal`
+              Literal
+  WhileStmt
+    Ident
+    ExprStmt
+      CallExpr
+        Ident`
 	got = strings.TrimSpace(got)
 	want = strings.TrimSpace(want)
 	if got != want {
